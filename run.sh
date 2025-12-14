@@ -1,15 +1,34 @@
 #!/usr/bin/env bash
-# run.sh - run the full pipeline scripts in order
-# This script is used by the Docker image and local testing to execute the
-# main pipeline stages in sequence for demonstration purposes.
-
 set -euo pipefail
 
-echo "[run.sh] Starting full pipeline run at $(date --iso-8601=seconds)"
+mkdir -p log
 
-python src/01-data-preprocessing.py
-python src/02-training.py
-python src/03-evaluation.py
-python src/04-inference.py
+LOG_FILE="log/run.log"
 
-echo "[run.sh] Pipeline finished at $(date --iso-8601=seconds)"
+echo "============================================" | tee -a "$LOG_FILE"
+echo "[PIPELINE] STARTED at $(date)" | tee -a "$LOG_FILE"
+echo "============================================" | tee -a "$LOG_FILE".
+echo "" | tee -a "$LOG_FILE"
+echo "[STEP 1] DATA PREPROCESSING" | tee -a "$LOG_FILE"
+echo "--------------------------------------------" | tee -a "$LOG_FILE"
+python -m src.01-data-preprocessing 2>&1 | tee -a "$LOG_FILE"
+
+echo "" | tee -a "$LOG_FILE"
+echo "[STEP 2] TRAINING" | tee -a "$LOG_FILE"
+echo "--------------------------------------------" | tee -a "$LOG_FILE"
+python -m src.02-training 2>&1 | tee -a "$LOG_FILE"
+
+echo "" | tee -a "$LOG_FILE"
+echo "[STEP 3] EVALUATION" | tee -a "$LOG_FILE"
+echo "--------------------------------------------" | tee -a "$LOG_FILE"
+python -m src.03-evaluation 2>&1 | tee -a "$LOG_FILE"
+
+echo "" | tee -a "$LOG_FILE"
+echo "[STEP 4] INFERENCE" | tee -a "$LOG_FILE"
+echo "--------------------------------------------" | tee -a "$LOG_FILE"
+python -m src.04-inference 2>&1 | tee -a "$LOG_FILE"
+
+echo "" | tee -a "$LOG_FILE"
+echo "============================================" | tee -a "$LOG_FILE"
+echo "[PIPELINE] FINISHED SUCCESSFULLY at $(date)" | tee -a "$LOG_FILE"
+echo "============================================" | tee -a "$LOG_FILE"
